@@ -1,0 +1,71 @@
+@import url("https://fonts.googleapis.com/css2?family=Antonio:wght@100..700&family=Manrope:wght@200..800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Antonio", sans-serif;
+  --font-body: "Manrope", "Segoe UI", sans-serif;
+}
+
+:root {
+  --brand-ink: #0f172a;
+  --brand-primary: #e11d48;
+  --brand-accent: #fb7185;
+  --brand-soft: #fee2e2;
+  --surface: #ffffffcc;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--brand-ink);
+  background:
+    radial-gradient(circle at 10% 10%, #fef2f2 0%, transparent 45%),
+    radial-gradient(circle at 90% 20%, #e0f2fe 0%, transparent 30%),
+    linear-gradient(120deg, #f8fafc 0%, #eef2ff 100%);
+  min-height: 100vh;
+}
+
+.page-shell {
+  @apply mx-auto max-w-7xl px-4 md:px-8 py-10 md:py-14;
+}
+
+.section-title {
+  @apply text-3xl md:text-4xl font-bold tracking-tight;
+  font-family: var(--font-display);
+}
+
+.glass-card {
+  @apply rounded-2xl border border-white/40 bg-white/70 shadow-lg backdrop-blur;
+}
+
+.cta-primary {
+  @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 bg-rose-600 text-white hover:bg-rose-500;
+}
+
+.cta-muted {
+  @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 border border-slate-300 bg-white text-slate-800 hover:bg-slate-50;
+}
+
+.flex-center {
+  @apply flex justify-center items-center;
+}
+
+.footer-section {
+  @apply 2xl:min-h-dvh overflow-hidden relative bg-[#222123];
+
+  .social-btn {
+    @apply border border-[#faeade33] md:size-[5vw] size-14 md:p-0 p-3 flex justify-center items-center rounded-full hover:bg-[#ffffff1a] transition-colors cursor-pointer;
+  }
+
+  input {
+    @apply 2xl:text-4xl text-3xl placeholder:font-bold placeholder:tracking-tighter;
+  }
+
+  .copyright-box {
+    @apply 2xl:absolute w-full md:px-10 px-5 py-7 bottom-0 text-white opacity-50 md:text-lg flex gap-7 md:flex-row flex-col-reverse md:justify-between justify-center items-center;
+
+    p {
+      @apply text-center;
+    }
+  }
+}
