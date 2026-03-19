@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createOrder, getCart, removeFromCart, updateCartItem } from '../api'
+import ToastMessage from '../components/ToastMessage'
 
 const SIZE_OPTIONS = ['S', 'M', 'L', 'XL']
 const COLOR_OPTIONS = ['Black', 'White', 'Blue', 'Red']
@@ -9,8 +10,16 @@ const Cart = () => {
   const [cart, setCart] = useState([])
   const [paymentMethod, setPaymentMethod] = useState('card')
   const [loading, setLoading] = useState(false)
+  const [toast, setToast] = useState(null)
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
+
+  useEffect(() => {
+    if (!toast) return undefined
+
+    const timer = window.setTimeout(() => setToast(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   const setCartCount = (items) => {
     const count = (items || []).reduce((sum, item) => sum + Number(item.quantity || 1), 0)
@@ -67,8 +76,9 @@ const Cart = () => {
         const items = normalizeItems(res.data?.cart?.items || [])
         setCart(items)
         setCartCount(items)
+        setToast({ type: 'success', title: 'Cart updated', message: 'Item removed from cart.' })
       })
-      .catch((err) => alert(err.response?.data?.message || 'Error removing item'))
+      .catch((err) => setToast({ type: 'error', title: 'Cart error', message: err.response?.data?.message || 'Error removing item' }))
   }
 
   const updateQuantity = async (id, quantity) => {
@@ -88,7 +98,7 @@ const Cart = () => {
       setCart(items)
       setCartCount(items)
     } catch (err) {
-      alert(err.response?.data?.message || 'Unable to update quantity')
+      setToast({ type: 'error', title: 'Cart error', message: err.response?.data?.message || 'Unable to update quantity' })
     }
   }
 
@@ -126,13 +136,13 @@ const Cart = () => {
           country: 'India',
         },
       })
-      alert('Order placed')
+      setToast({ type: 'success', title: 'Order placed', message: 'Your order was placed successfully.' })
       setCart([])
       localStorage.setItem('cart', JSON.stringify([]))
       setCartCount([])
       navigate('/orders')
     } catch (err) {
-      alert(err.response?.data?.message || 'Error')
+      setToast({ type: 'error', title: 'Checkout error', message: err.response?.data?.message || 'Error' })
     } finally {
       setLoading(false)
     }
@@ -140,6 +150,7 @@ const Cart = () => {
 
   return (
     <div className="page-shell">
+      <ToastMessage toast={toast} onClose={() => setToast(null)} />
       <h1 className="section-title mb-6">Your Cart</h1>
 
       {cart.length === 0 && (

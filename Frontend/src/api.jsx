@@ -31,6 +31,8 @@ export const getProducts = (params = {}) => api.get("/api/products", { params })
 export const getProductById = (id) => api.get(`/api/products/${id}`);
 export const getProductsByCategory = (category) =>
   api.get(`/api/products/category/${category}`);
+export const submitContactMessage = (payload) => api.post("/api/contact", payload);
+export const subscribeNewsletter = (payload) => api.post("/api/contact/newsletter", payload);
 
 // Cart APIs
 export const getCart = () => api.get("/api/cart");

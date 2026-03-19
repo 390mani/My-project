@@ -2,6 +2,8 @@ const User = require("../model/User");
 const Product = require("../model/Product");
 const Order = require("../model/Order");
 const Cart = require("../model/Cart");
+const ContactMessage = require("../model/ContactMessage");
+const NewsletterSubscriber = require("../model/NewsletterSubscriber");
 
 // ===== USER MANAGEMENT =====
 const getAllUsers = async (req, res) => {
@@ -287,6 +289,24 @@ const getDashboardStats = async (req, res) => {
   }
 };
 
+const getAllContactMessages = async (req, res) => {
+  try {
+    const messages = await ContactMessage.find().sort({ createdAt: -1 });
+    res.status(200).json({ messages, total: messages.length });
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching contact messages", error: error.message });
+  }
+};
+
+const getAllNewsletterSubscribers = async (req, res) => {
+  try {
+    const subscribers = await NewsletterSubscriber.find().sort({ createdAt: -1 });
+    res.status(200).json({ subscribers, total: subscribers.length });
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching newsletter subscribers", error: error.message });
+  }
+};
+
 module.exports = {
   // User routes
   getAllUsers,
@@ -305,4 +325,7 @@ module.exports = {
   updatePaymentStatus,
   // Stats
   getDashboardStats,
+  // Messages
+  getAllContactMessages,
+  getAllNewsletterSubscribers,
 };

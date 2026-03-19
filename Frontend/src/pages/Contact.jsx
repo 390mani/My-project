@@ -1,16 +1,39 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Mail, Phone, MapPin } from 'lucide-react'
+import { submitContactMessage } from '../api'
+import ToastMessage from '../components/ToastMessage'
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false)
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [loading, setLoading] = useState(false)
+  const [toast, setToast] = useState(null)
 
-  const onSubmit = (e) => {
+  useEffect(() => {
+    if (!toast) return undefined
+
+    const timer = window.setTimeout(() => setToast(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const onSubmit = async (e) => {
     e.preventDefault()
-    setSubmitted(true)
+    setLoading(true)
+
+    try {
+      const res = await submitContactMessage(formData)
+      setToast({ type: 'success', title: 'Message sent', message: res.data?.message || 'Message sent successfully.' })
+      setFormData({ name: '', email: '', message: '' })
+    } catch (err) {
+      setToast({ type: 'error', title: 'Send failed', message: err.response?.data?.message || 'Unable to send message right now.' })
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <div className="page-shell">
+      <ToastMessage toast={toast} onClose={() => setToast(null)} />
+
       <section className="mb-6">
         <h1 className="section-title">Contact Us</h1>
         <p className="text-sm text-slate-600">Questions on products, shipping, or collaboration? Reach out any time.</p>
@@ -19,12 +42,34 @@ export default function ContactPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <section className="glass-card p-6">
           <h2 className="mb-4 text-xl font-semibold">Send a Message</h2>
-          {submitted && <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">Message received. Our team will contact you soon.</div>}
           <form className="space-y-4" onSubmit={onSubmit}>
-            <input type="text" required placeholder="Full name" className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-500" />
-            <input type="email" required placeholder="Email" className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-500" />
-            <textarea required rows="5" placeholder="Write your message" className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-500"></textarea>
-            <button type="submit" className="cta-primary">Send Message</button>
+            <input
+              type="text"
+              required
+              placeholder="Full name"
+              value={formData.name}
+              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-500"
+            />
+            <input
+              type="email"
+              required
+              placeholder="Email"
+              value={formData.email}
+              onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-500"
+            />
+            <textarea
+              required
+              rows="5"
+              placeholder="Write your message"
+              value={formData.message}
+              onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-500"
+            ></textarea>
+            <button type="submit" disabled={loading} className="cta-primary disabled:opacity-50">
+              {loading ? 'Sending...' : 'Send Message'}
+            </button>
           </form>
         </section>
 

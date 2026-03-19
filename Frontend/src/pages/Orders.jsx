@@ -1,12 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cancelOrder, getUserOrders } from '../api'
+import ToastMessage from '../components/ToastMessage'
 
 const Orders = () => {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!toast) return undefined
+
+    const timer = window.setTimeout(() => setToast(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   useEffect(() => {
     const token = localStorage.getItem('token')
@@ -33,8 +42,9 @@ const Orders = () => {
     try {
       await cancelOrder(id)
       setOrders((prev) => prev.map((order) => (order._id === id ? { ...order, status: 'cancelled' } : order)))
+      setToast({ type: 'success', title: 'Order updated', message: 'Order cancelled successfully.' })
     } catch (err) {
-      alert(err.response?.data?.message || 'Unable to cancel order')
+      setToast({ type: 'error', title: 'Order error', message: err.response?.data?.message || 'Unable to cancel order' })
     }
   }
 
@@ -50,6 +60,7 @@ const Orders = () => {
 
   return (
     <div className="page-shell">
+      <ToastMessage toast={toast} onClose={() => setToast(null)} />
       <section className="mb-6">
         <h1 className="section-title">My Orders</h1>
       </section>

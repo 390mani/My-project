@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   createProduct,
   deleteProduct,
+  getAllContactMessages,
   getAllOrders,
   getAllProductsAdmin,
+  getAllNewsletterSubscribers,
   getAllUsers,
   getDashboardStats,
   logout,
@@ -23,26 +25,22 @@ const initialForm = {
 };
 
 const sidebarItems = [
-  { id: "dashboard", label: "Dashboard", icon: "⌂" },
-  { id: "layouts", label: "Page Layouts", icon: "▦" },
-  { id: "sidebar", label: "Sidebar Layouts", icon: "☰" },
-  { id: "basic", label: "Basic UI Elements", icon: "◌" },
-  { id: "advanced", label: "Advanced UI", icon: "▤" },
-  { id: "popups", label: "Popups", icon: "◫" },
-  { id: "notifications", label: "Notifications", icon: "⌁" },
-  { id: "icons", label: "Icons", icon: "◍" },
-  { id: "forms", label: "Forms", icon: "☷" },
-  { id: "products", label: "Products", icon: "□" },
-  { id: "orders", label: "Orders", icon: "▤" },
-  { id: "users", label: "User Pages", icon: "◉" },
+  { id: "dashboard", label: "Dashboard", icon: "☯" },
+  { id: "products", label: "Products", icon: "❦" },
+  { id: "orders", label: "Orders", icon: "ꕥ" },
+  { id: "users", label: "Users", icon: "⌘" },
+  { id: "messages", label: "Messages", icon: "✉" },
 ];
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [stats, setStats] = useState(null);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
+  const [contactMessages, setContactMessages] = useState([]);
+  const [newsletterSubscribers, setNewsletterSubscribers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [message, setMessage] = useState("");
@@ -52,11 +50,31 @@ const AdminPanel = () => {
   const currentUser = JSON.parse(localStorage.getItem("user") || "null");
 
   useEffect(() => {
-    if (activeTab === "dashboard") loadStats();
+    if (activeTab === "dashboard") {
+      loadStats();
+      loadMessages();
+    }
     if (activeTab === "products") loadProducts();
     if (activeTab === "orders") loadOrders();
     if (activeTab === "users") loadUsers();
+    if (activeTab === "messages") loadMessages();
   }, [activeTab]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const handleTabSelect = (tabId) => {
+    setActiveTab(tabId);
+    setIsSidebarOpen(false);
+  };
 
   const loadStats = async () => {
     try {
@@ -91,6 +109,19 @@ const AdminPanel = () => {
       setUsers(data.users || []);
     } catch (err) {
       setError(err.message);
+    }
+  };
+
+  const loadMessages = async () => {
+    try {
+      const [messageData, newsletterData] = await Promise.all([
+        getAllContactMessages(),
+        getAllNewsletterSubscribers(),
+      ]);
+      setContactMessages(messageData.messages || []);
+      setNewsletterSubscribers(newsletterData.subscribers || []);
+    } catch (err) {
+      setError(err.message || "Unable to load messages.");
     }
   };
 
@@ -186,7 +217,7 @@ const AdminPanel = () => {
     const payments = `$${totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
     const revenue = `$${Math.round(totalRevenue / Math.max(totalOrders || 1, 1))}`;
     return [
-      { title: "Payments", value: payments, growth: "+26% this month", icon: "▣" },
+      { title: "Payments", value: payments, growth: "+26% this month", icon: "❦" },
       { title: "Revenue", value: revenue, growth: "+36% last month", icon: "$" },
       { title: "Total Orders", value: String(totalOrders), growth: "+16% last month", icon: "⛟" },
     ];
@@ -205,13 +236,14 @@ const AdminPanel = () => {
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
+      <div
+        className={`sidebar-overlay ${isSidebarOpen ? "show" : ""}`}
+        onClick={() => setIsSidebarOpen(false)}
+      />
+
+      <aside className={`admin-sidebar ${isSidebarOpen ? "open" : ""}`}>
         <div className="profile-mini">
-          <img
-            src="/Logo-2.png"
-            alt="Profile"
-            className="profile-mini-img"
-          />
+          <img src="/Logo-2.png" alt="Profile" className="profile-mini-img" />
           <div>
             <p className="profile-mini-name">
               {currentUser?.firstName || "Danny"} {currentUser?.lastName || "Reeves"}
@@ -225,7 +257,7 @@ const AdminPanel = () => {
             <button
               key={item.id}
               className={`side-menu-item ${activeTab === item.id ? "active" : ""}`}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => handleTabSelect(item.id)}
               type="button"
             >
               <span>{item.icon}</span>
@@ -238,21 +270,19 @@ const AdminPanel = () => {
       <main className="admin-main-area">
         <header className="dashboard-topbar">
           <div className="brand-left">
-            <span className="menu-icon">☰</span>
+            <button
+              type="button"
+              className="icon-btn menu-toggle"
+              onClick={() => setIsSidebarOpen((prev) => !prev)}
+            >
+              MENU
+            </button>
             <h2 className="brand-name">ANIME WORLD</h2>
           </div>
           <div className="top-actions">
-            <input className="search-input" placeholder="Search" />
-            <button type="button" className="icon-btn">◌</button>
-            <button type="button" className="icon-btn">✉</button>
             <button type="button" className="icon-btn" onClick={handleLogout}>↪</button>
           </div>
         </header>
-
-        <div className="page-intro">
-          <p>This is your dashboard</p>
-          <h1>Hello {currentUser?.firstName || "Walker"}</h1>
-        </div>
 
         {message && <div className="alert success">{message}</div>}
         {error && <div className="alert error">{error}</div>}
@@ -277,7 +307,7 @@ const AdminPanel = () => {
                 <div className="panel-head">
                   <h3>Performance</h3>
                 </div>
-                <p className="muted-sm">Do you know the latest update of 2026</p>
+                <p className="muted-sm">Latest admin overview</p>
                 <div className="perf-metrics">
                   <div>
                     <h4>{stats?.stats?.totalUsers || 0}</h4>
@@ -287,13 +317,17 @@ const AdminPanel = () => {
                     <h4>{stats?.stats?.totalProducts || 0}</h4>
                     <span>Products</span>
                   </div>
+                  <div>
+                    <h4>{contactMessages.length}</h4>
+                    <span>Messages</span>
+                  </div>
                 </div>
                 <div className="bars-graph">
                   {[45, 62, 53, 70, 80, 64, 67, 58].map((height, index) => (
                     <span key={index} style={{ height: `${height}%` }} />
                   ))}
                 </div>
-                <p className="muted-sm">Balance in account month profit</p>
+                <p className="muted-sm">Track store activity and customer outreach.</p>
               </article>
 
               <article className="panel-card sales-card">
@@ -306,17 +340,59 @@ const AdminPanel = () => {
                 <div className="line-chart-wrap">
                   <svg viewBox="0 0 480 180" className="line-chart" preserveAspectRatio="none">
                     <polyline
-                      fill="rgba(17,190,166,0.08)"
+                      fill="rgba(255,0,0,0.08)"
                       stroke="none"
-                      points="0,140 40,120 80,150 120,90 160,110 200,70 240,85 280,95 320,60 360,80 400,65 440,98 480,90 480,180 0,180"
+                      points="0,160 40,150 80,155 120,140 160,135 200,120 240,115 280,105 320,95 360,85 400,70 440,55 480,40 480,180 0,180"
                     />
                     <polyline
                       fill="none"
-                      stroke="#11bea6"
+                      stroke="#ff0000"
                       strokeWidth="3"
-                      points="0,140 40,120 80,150 120,90 160,110 200,70 240,85 280,95 320,60 360,80 400,65 440,98 480,90"
+                      points="0,160 40,150 80,155 120,140 160,135 200,120 240,115 280,105 320,95 360,85 400,70 440,55 480,40"
                     />
                   </svg>
+                </div>
+              </article>
+            </section>
+
+            <section className="messages-grid" style={{ marginTop: "14px" }}>
+              <article className="panel-card">
+                <div className="panel-head">
+                  <h3>Recent Messages</h3>
+                  <span className="role-pill">{contactMessages.length}</span>
+                </div>
+                <div className="list-wrap compact-list">
+                  {contactMessages.length === 0 && <p className="muted-sm">No contact messages yet.</p>}
+                  {contactMessages.slice(0, 4).map((item) => (
+                    <div key={item._id} className="message-card">
+                      <div className="message-head">
+                        <div>
+                          <p className="list-title">{item.name}</p>
+                          <p className="muted-sm">{item.email}</p>
+                        </div>
+                        <span className="message-date">{new Date(item.createdAt).toLocaleString()}</span>
+                      </div>
+                      <p className="message-body">{item.message}</p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+
+              <article className="panel-card">
+                <div className="panel-head">
+                  <h3>Newsletter</h3>
+                  <span className="role-pill">{newsletterSubscribers.length}</span>
+                </div>
+                <div className="list-wrap compact-list">
+                  {newsletterSubscribers.length === 0 && <p className="muted-sm">No newsletter subscribers yet.</p>}
+                  {newsletterSubscribers.slice(0, 6).map((item) => (
+                    <div key={item._id} className="list-row">
+                      <div>
+                        <p className="list-title">{item.email}</p>
+                        <p className="muted-sm">Subscribed on {new Date(item.createdAt).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </article>
             </section>
@@ -360,14 +436,33 @@ const AdminPanel = () => {
 
             <div className="list-wrap">
               {products.map((product) => (
-                <div key={product._id} className="list-row">
-                  <div>
-                    <p className="list-title">{product.name}</p>
-                    <p className="muted-sm">{product.category}</p>
+                <div key={product._id} className="list-row flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={product.image || "/placeholder.png"}
+                      alt={product.name}
+                      className="w-10 h-10 object-cover rounded-md"
+                    />
+                    <div>
+                      <p className="list-title">{product.name}</p>
+                      <p className="muted-sm text-gray-500 text-sm">{product.category}</p>
+                    </div>
                   </div>
-                  <div className="row-actions">
-                    <button onClick={() => handleEditProduct(product)} type="button">Edit</button>
-                    <button onClick={() => handleDeleteProduct(product._id)} type="button" className="danger">
+
+                  <div className="row-actions flex gap-2">
+                    <button
+                      onClick={() => handleEditProduct(product)}
+                      type="button"
+                      className="px-3 py-1 text-sm bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() => handleDeleteProduct(product._id)}
+                      type="button"
+                      className="px-3 py-1 text-sm bg-red-500 text-white rounded-md hover:bg-red-600"
+                    >
                       Delete
                     </button>
                   </div>
@@ -420,10 +515,47 @@ const AdminPanel = () => {
           </section>
         )}
 
-        {!["dashboard", "products", "orders", "users"].includes(activeTab) && (
-          <section className="panel-card">
-            <h3 className="section-title">Coming Soon</h3>
-            <p className="muted-sm">This module is a placeholder in this dashboard model.</p>
+        {activeTab === "messages" && (
+          <section className="messages-grid">
+            <article className="panel-card">
+              <div className="panel-head">
+                <h3>Contact Messages</h3>
+                <span className="role-pill">{contactMessages.length}</span>
+              </div>
+              <div className="list-wrap compact-list">
+                {contactMessages.length === 0 && <p className="muted-sm">No contact messages yet.</p>}
+                {contactMessages.map((item) => (
+                  <div key={item._id} className="message-card">
+                    <div className="message-head">
+                      <div>
+                        <p className="list-title">{item.name}</p>
+                        <p className="muted-sm">{item.email}</p>
+                      </div>
+                      <span className="message-date">{new Date(item.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p className="message-body">{item.message}</p>
+                  </div>
+                ))}
+              </div>
+            </article>
+
+            <article className="panel-card">
+              <div className="panel-head">
+                <h3>Newsletter Subscribers</h3>
+                <span className="role-pill">{newsletterSubscribers.length}</span>
+              </div>
+              <div className="list-wrap compact-list">
+                {newsletterSubscribers.length === 0 && <p className="muted-sm">No newsletter subscribers yet.</p>}
+                {newsletterSubscribers.map((item) => (
+                  <div key={item._id} className="list-row">
+                    <div>
+                      <p className="list-title">{item.email}</p>
+                      <p className="muted-sm">Subscribed on {new Date(item.createdAt).toLocaleString()}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </article>
           </section>
         )}
       </main>

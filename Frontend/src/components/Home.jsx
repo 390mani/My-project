@@ -9,7 +9,7 @@ const Home = () => {
     <div className="page-shell">
       <section className="glass-card grid items-center gap-10 p-6 md:grid-cols-2 md:p-10">
         <div>
-          <p className="mb-3 inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">Limited Drop Season</p>
+          <p className="mb-3 inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-red-600">Limited Drop Season</p>
           <h1 className="section-title mb-5 text-4xl md:text-6xl">Wear Your Favorite Stories</h1>
           <p className="mb-7 text-slate-600 md:text-lg">
             AnimeWorld blends anime culture with modern streetwear. Discover oversized tees, bold graphics,
@@ -25,7 +25,7 @@ const Home = () => {
         </div>
 
         <div className="relative">
-          <div className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-rose-200 to-sky-200 blur-2xl"></div>
+          <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-rose-100 to-red-400 blur-2xl"></div>
           <img src="/Logo-2.png" alt="Anime shop logo" className="relative mx-auto w-full max-w-md object-contain" />
         </div>
       </section>

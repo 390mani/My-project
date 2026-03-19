@@ -29,6 +29,8 @@ export const getDashboardStats = () => request("/api/admin/dashboard");
 export const getAllProductsAdmin = () => request("/api/admin/products");
 export const getAllOrders = () => request("/api/admin/orders");
 export const getAllUsers = () => request("/api/admin/users");
+export const getAllContactMessages = () => request("/api/admin/messages");
+export const getAllNewsletterSubscribers = () => request("/api/admin/newsletter");
 
 export const createProduct = (formData) =>
   request("/api/admin/products", {

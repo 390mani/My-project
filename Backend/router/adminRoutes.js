@@ -15,6 +15,8 @@ const {
   updateOrderStatus,
   updatePaymentStatus,
   getDashboardStats,
+  getAllContactMessages,
+  getAllNewsletterSubscribers,
 } = require("../controller/adminController");
 const { authMiddleware, adminMiddleware } = require("../middleware/auth");
 
@@ -40,5 +42,7 @@ router.put("/orders/:id/payment", updatePaymentStatus);
 
 // ===== DASHBOARD STATS =====
 router.get("/dashboard", getDashboardStats);
+router.get("/messages", getAllContactMessages);
+router.get("/newsletter", getAllNewsletterSubscribers);
 
 module.exports = router;

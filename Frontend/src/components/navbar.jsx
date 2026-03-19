@@ -9,6 +9,7 @@ import { AiOutlineLogout } from "react-icons/ai"
 
 function Navbar() {
     const [open, setOpen] = useState(false)
+    const [showMobileSearch, setShowMobileSearch] = useState(false)
     const navigate = useNavigate()
 
     const [user, setUser] = useState(() => {
@@ -105,7 +106,7 @@ function Navbar() {
     const openSearch = () => { setShowSearch(true); setTimeout(() => { const el = document.getElementById('nav-search-input-desktop'); if (el) el.focus(); }, 150) }
     const handleSearchClick = () => {
         if (typeof window !== 'undefined' && window.innerWidth < 640) {
-            setOpen(true)
+            setShowMobileSearch((prev) => !prev)
             setTimeout(() => { const el = document.getElementById('nav-search-input-mobile'); if (el) el.focus(); }, 150)
         } else {
             if (!showSearch) openSearch(); else setShowSearch(false)
@@ -114,6 +115,8 @@ function Navbar() {
     const submitSearch = (e) => {
         e.preventDefault()
         setShowSearch(false)
+        setShowMobileSearch(false)
+        setOpen(false)
         const q = (searchValue || '').trim()
         if (q) navigate(`/product?q=${encodeURIComponent(q)}`)
         else navigate('/product')
@@ -130,7 +133,10 @@ function Navbar() {
                     {/* Mobile menu button */}
                     <div className="absolute inset-y-0 left-0 flex items-center sm:hidden">
                         <button
-                            onClick={() => setOpen(!open)}
+                            onClick={() => {
+                                setOpen(!open)
+                                setShowMobileSearch(false)
+                            }}
                             type="button"
                             className="inline-flex items-center justify-center rounded-md p-2 text-white"
                         >
@@ -156,7 +162,7 @@ function Navbar() {
                         <div className="flex space-x-4">
                             <NavLink to="/" className={navClass}>Home</NavLink>
                             <NavLink to="/product" className={navClass}>Products</NavLink>
-                            <NavLink to="/orders" className={navClass}>My Orders</NavLink>
+                            <NavLink to="/orders" className={navClass}>Orders</NavLink>
                             <NavLink to="/contact" className={navClass}>Contact</NavLink>
                             <NavLink to="/about" className={navClass}>About</NavLink>
                         </div>
@@ -195,21 +201,28 @@ function Navbar() {
                 </div>
             </div>
 
+            {showMobileSearch && (
+                <div className="sm:hidden px-4 pb-3">
+                    <form onSubmit={submitSearch} className="flex">
+                        <input
+                            id="nav-search-input-mobile"
+                            placeholder="Search anime tee"
+                            value={searchValue}
+                            onChange={e => setSearchValue(e.target.value)}
+                            className="w-full rounded-full border border-white/30 bg-white/10 p-2 text-white placeholder:text-white/70"
+                        />
+                    </form>
+                </div>
+            )}
+
             {/* Mobile menu */}
             {open && (
                 <div className="sm:hidden px-2 pt-2 pb-3 space-y-1">
                     <Link to="/" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">Home</Link>
                     <Link to="/product" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">Products</Link>
-                    <Link to="/favorites" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">Favorites ({favCount})</Link>
-                    <Link to="/cart" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">Cart ({cartCount})</Link>
                     <Link to="/orders" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">My Orders</Link>
                     <Link to="/about" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">About</Link>
                     <Link to="/contact" className="block rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10">Contact</Link>
-                    <div className="mt-2 px-3">
-                        <form onSubmit={submitSearch} className="flex">
-                            <input id="nav-search-input-mobile" placeholder="Search anime tee" value={searchValue} onChange={e => setSearchValue(e.target.value)} className="p-2 flex-1 border rounded-md text-white bg-white/10" />
-                        </form>
-                    </div>
                 </div>
             )}
 

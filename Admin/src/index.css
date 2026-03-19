@@ -19,12 +19,18 @@ body {
   min-height: 100vh;
   display: grid;
   grid-template-columns: 220px 1fr;
+  position: relative;
 }
 
 .admin-sidebar {
   background: #ffffff;
   border-right: 1px solid #e2e9ef;
   padding: 14px 0;
+  z-index: 30;
+}
+
+.sidebar-overlay {
+  display: none;
 }
 
 .profile-mini {
@@ -75,8 +81,8 @@ body {
 }
 
 .side-menu-item.active {
-  background: #d9f8f2;
-  color: #0b9d8a;
+  background: #e21515;
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -89,7 +95,8 @@ body {
   background: #ffffff;
   border: 1px solid #e2e9ef;
   border-radius: 12px;
-  padding: 0 14px;
+  padding: 0px 14px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -110,7 +117,7 @@ body {
   font-size: 34px;
   line-height: 1;
   font-weight: 800;
-  color: #11bea6;
+  color: #ef0a0a;
   letter-spacing: 0.5px;
 }
 
@@ -135,6 +142,15 @@ body {
   width: 36px;
   height: 36px;
   cursor: pointer;
+}
+
+.menu-toggle {
+  display: none;
+  width: auto;
+  min-width: 72px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .page-intro {
@@ -194,7 +210,7 @@ body {
   display: grid;
   place-items: center;
   color: #fff;
-  background: #11bea6;
+  background: #eb1010;
   font-size: 18px;
   font-weight: 700;
 }
@@ -220,6 +236,12 @@ body {
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.messages-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
   gap: 14px;
 }
 
@@ -275,7 +297,7 @@ body {
 
 .bars-graph span {
   flex: 1;
-  background: linear-gradient(180deg, #9de8dc, #10bca4);
+  background: linear-gradient(180deg, #ebafaf, #eb2222);
   border-radius: 3px;
 }
 
@@ -340,7 +362,7 @@ body {
 }
 
 .primary-btn {
-  background: #0da78f;
+  background: #f51515;
   color: #fff;
 }
 
@@ -354,6 +376,10 @@ body {
   display: grid;
 }
 
+.compact-list {
+  gap: 12px;
+}
+
 .list-row {
   border-top: 1px solid #edf2f6;
   padding: 12px 4px;
@@ -361,6 +387,34 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.message-card {
+  border: 1px solid #edf2f6;
+  border-radius: 10px;
+  padding: 14px;
+  background: #fbfdff;
+}
+
+.message-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.message-date {
+  color: #7e91a0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.message-body {
+  margin: 0;
+  color: #334755;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
 
 .list-title {
@@ -382,7 +436,7 @@ body {
 }
 
 .row-actions .danger {
-  color: #d33f3f;
+  color: #ff1515;
 }
 
 .role-pill {
@@ -409,11 +463,33 @@ body {
   }
 
   .admin-sidebar {
-    border-right: 0;
-    border-bottom: 1px solid #e2e9ef;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 82vw);
+    border-right: 1px solid #e2e9ef;
+    border-bottom: 0;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(4px);
+    z-index: 20;
   }
 
   .dashboard-grid,
+  .messages-grid,
   .metrics-row,
   .admin-form-grid {
     grid-template-columns: 1fr;
@@ -421,6 +497,12 @@ body {
 
   .brand-name {
     font-size: 28px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
